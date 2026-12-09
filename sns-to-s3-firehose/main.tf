@@ -23,22 +23,6 @@ resource "aws_kinesis_firehose_delivery_stream" "kinesis_delivery_stream" {
   tags = var.tags
 }
 
-### Lifecycle rule on the caller-supplied s3 bucket, scoped to the prefix kinesis firehose writes to
-resource "aws_s3_bucket_lifecycle_configuration" "s3_kinesis_bucket_lifecycle" {
-  bucket = local.s3_bucket_name
-
-  rule {
-    id     = "lifecycle"
-    status = "Enabled"
-    filter {
-      prefix = var.s3_prefix
-    }
-    expiration {
-      days = var.expiration_days
-    }
-  }
-}
-
 ### Subscribe the given sns topics to the delivery stream, using the sns role created in iam.tf
 resource "aws_sns_topic_subscription" "firehose_topic_subscription" {
   for_each = toset(var.sns_topic_arns)

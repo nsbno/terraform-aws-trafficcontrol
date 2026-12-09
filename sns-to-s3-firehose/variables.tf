@@ -40,11 +40,6 @@ variable "error_output_prefix" {
   type        = string
   default     = ""
 }
-variable "expiration_days" {
-  description = "Number of days before objects written under s3_prefix in the bucket expire."
-  type        = number
-  default     = 14
-}
 variable "sns_topic_arns" {
   description = "ARNs of SNS topics to subscribe to this firehose delivery stream."
   type        = list(string)
