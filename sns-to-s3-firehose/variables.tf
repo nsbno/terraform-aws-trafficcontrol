@@ -13,8 +13,7 @@ variable "s3_bucket_arn" {
 }
 variable "s3_prefix" {
   description = <<-EOT
-    The key prefix under which kinesis firehose stores delivered messages in the bucket,
-    and which the s3 lifecycle rule applies to.
+    The key prefix under which kinesis firehose stores delivered messages in the bucket.
 
     Supports firehose's dynamic timestamp expressions to partition objects by delivery time, e.g.:
       "my-data/!{timestamp:yyyy}/!{timestamp:MM}/!{timestamp:dd}/!{timestamp:HH}/"
@@ -22,13 +21,8 @@ variable "s3_prefix" {
 
     Note: if s3_prefix contains "!{timestamp:...}" expressions, error_output_prefix must be set
     as well (firehose requires it in that case), and should contain matching timestamp expressions.
-
-    Note: the s3 lifecycle rule filters on this prefix literally, so when using timestamp
-    expressions here, keep a static prefix segment (e.g. "my-data/") that the lifecycle rule
-    can match against.
   EOT
   type        = string
-  default     = ""
 }
 variable "error_output_prefix" {
   description = <<-EOT
@@ -39,9 +33,13 @@ variable "error_output_prefix" {
   EOT
   type        = string
   default     = ""
+
+  validation {
+    condition     = !strcontains(var.s3_prefix, "!{") || length(trimspace(var.error_output_prefix)) > 0
+    error_message = "error_output_prefix is required when s3_prefix contains \"!{...}\" expressions (e.g. \"!{timestamp:...}\")."
+  }
 }
-variable "sns_topic_arns" {
+variable "sns_topic_arn" {
   description = "ARNs of SNS topics to subscribe to this firehose delivery stream."
-  type        = list(string)
-  default     = []
+  type        = string
 }

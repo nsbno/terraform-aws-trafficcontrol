@@ -1,7 +1,4 @@
 locals {
-  # arn:aws:s3:::bucket-name -> bucket-name
-  s3_bucket_name = element(split(":::", var.s3_bucket_arn), 1)
-
   # Firehose's "!{timestamp:...}" / "!{firehose:error-output-type}" expressions are resolved by firehose itself,
   # not by IAM, so IAM policies can only scope access to the static portion of the prefix that precedes the
   # first such expression, e.g. "my-data/!{timestamp:yyyy}/MM/dd/" -> "my-data/".
@@ -23,12 +20,10 @@ resource "aws_kinesis_firehose_delivery_stream" "kinesis_delivery_stream" {
   tags = var.tags
 }
 
-### Subscribe the given sns topics to the delivery stream, using the sns role created in iam.tf
+### Subscribe the given sns topic to the delivery stream, using the sns role created in iam.tf
 resource "aws_sns_topic_subscription" "firehose_topic_subscription" {
-  for_each = toset(var.sns_topic_arns)
-
   endpoint              = aws_kinesis_firehose_delivery_stream.kinesis_delivery_stream.arn
   protocol              = "firehose"
   subscription_role_arn = aws_iam_role.sns_to_firehose_role.arn
-  topic_arn             = each.value
+  topic_arn             = var.sns_topic_arn
 }

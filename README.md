@@ -53,8 +53,7 @@ subscribes one or more existing SNS topics (`sns_topic_arns`) to the stream. Mes
 delivered to a caller-supplied s3 bucket.
 
 The caller provides the s3 bucket (`s3_bucket_arn`) that messages are delivered into; the module does not create
-the bucket itself. A key prefix (`s3_prefix`) and an object expiration (`expiration_days`, default 14 days) can be
-configured. The lifecycle rule applies to everything under `s3_prefix`.
+the bucket itself. A key prefix (`s3_prefix`).
 
 `s3_prefix` supports firehose's dynamic timestamp expressions to partition delivered objects by time, e.g.:
 ```hcl
@@ -65,19 +64,16 @@ module "sns_to_s3_firehose" {
   s3_bucket_arn       = aws_s3_bucket.logs.arn
   s3_prefix           = "my-data/!{timestamp:yyyy}/!{timestamp:MM}/!{timestamp:dd}/!{timestamp:HH}/"
   error_output_prefix = "my-data-errors/!{firehose:error-output-type}/!{timestamp:yyyy}/!{timestamp:MM}/!{timestamp:dd}/!{timestamp:HH}/"
-  sns_topic_arns      = [aws_sns_topic.my_topic.arn]
+  sns_topic_arns      = aws_sns_topic.my_topic.arn
 }
 ```
 which stores delivered objects under paths like `my-data/2026/12/09/14/...`. `error_output_prefix` is required by
 firehose whenever `s3_prefix` uses `!{timestamp:...}` expressions, and should contain matching expressions of its
 own so failed records are partitioned the same way.
 
-Each ARN in `sns_topic_arns` gets its own `aws_sns_topic_subscription` (protocol `firehose`) to this delivery
+The ARN in `sns_topic_arn` gets its own `aws_sns_topic_subscription` (protocol `firehose`) to this delivery
 stream, using the sns role the module creates -- no separate module or manual IAM-role/delivery-stream lookups are
 needed to wire up a topic.
-
-This module does not set up any query layer (e.g. Athena/Glue) on top of the delivered data; it only handles
-SNS -> Firehose -> S3.
 
 ## sns-firehose-subscription
 Subscribes an existing SNS topic (`sns_topic_arn`) to an existing Kinesis Firehose delivery stream, using the
@@ -85,7 +81,7 @@ Subscribes an existing SNS topic (`sns_topic_arn`) to an existing Kinesis Fireho
 and the IAM role SNS assumes to publish to it (`sns_to_kinesis_role_name`) via data sources, so both must already
 exist -- e.g. a delivery stream/role not managed by `sns-to-s3-firehose`, or one created by it in a different
 module/state where you don't have direct resource references available. If you're both creating the delivery
-stream and doing the subscription in the same place, prefer `sns-to-s3-firehose`'s own `sns_topic_arns` input
+stream and doing the subscription in the same place, prefer `sns-to-s3-firehose`'s own `sns_topic_arn` input
 instead of this module.
 
 ## sqs-queue
