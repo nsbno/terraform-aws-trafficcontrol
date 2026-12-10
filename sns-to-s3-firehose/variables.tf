@@ -43,3 +43,13 @@ variable "sns_topic_arn" {
   description = "ARNs of SNS topics to subscribe to this firehose delivery stream."
   type        = string
 }
+variable "raw_message_delivery" {
+  description = <<-EOT
+    Whether sns should deliver the raw, unwrapped message body to firehose, instead of wrapping it
+    in sns's own JSON envelope (with Type/MessageId/TopicArn/Message/Timestamp/... fields, where
+    the actual payload sits escaped inside the "Message" field). Defaults to true, since consumers
+    reading the delivered files from s3 almost always want the original payload, not the envelope.
+  EOT
+  type        = bool
+  default     = true
+}

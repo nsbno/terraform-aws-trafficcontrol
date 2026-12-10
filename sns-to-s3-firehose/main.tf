@@ -26,4 +26,5 @@ resource "aws_sns_topic_subscription" "firehose_topic_subscription" {
   protocol              = "firehose"
   subscription_role_arn = aws_iam_role.sns_to_firehose_role.arn
   topic_arn             = var.sns_topic_arn
+  raw_message_delivery  = var.raw_message_delivery
 }
